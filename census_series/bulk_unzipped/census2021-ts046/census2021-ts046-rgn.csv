@@ -1,0 +1,11 @@
+date,geography,geography code,Type of central heating in household: Total: All households,Type of central heating in household: No central heating,Type of central heating in household: Mains gas only,Type of central heating in household: Tank or bottled gas only,Type of central heating in household: Electric only,Type of central heating in household: Oil only,Type of central heating in household: Wood only,Type of central heating in household: Solid fuel only,Type of central heating in household: Renewable energy only,Type of central heating in household: District or communal heat networks only,Type of central heating in household: Other central heating only,Type of central heating in household: Two or more types of central heating (not including renewable energy),Type of central heating in household: Two or more types of central heating (including renewable energy)
+2021,North East,E12000001,1175677,9737,931565,7349,59894,19024,1493,4592,2582,8012,12030,113859,5540
+2021,North West,E12000002,3153401,47709,2480287,23325,227984,43809,3519,4411,6540,14411,28292,261480,11634
+2021,Yorkshire and The Humber,E12000003,2330658,34538,1806896,18973,150616,52427,3351,8140,8354,14478,21149,200902,10834
+2021,East Midlands,E12000004,2037333,22542,1555467,20868,127451,80064,2953,8817,9460,9892,15215,172879,11725
+2021,West Midlands,E12000005,2429490,36897,1827071,30095,190132,73488,3724,4137,7490,8803,24660,212334,10659
+2021,East,E12000006,2628782,31589,1841498,29158,248668,190464,3664,3256,17427,12870,17541,214304,18343
+2021,London,E12000007,3423890,76192,2414151,20782,432254,4264,401,411,6147,116695,61515,278876,12202
+2021,South East,E12000008,3807965,49876,2839073,42050,351681,123437,4029,2795,15750,19240,24473,310317,25244
+2021,South West,E12000009,2448877,42552,1638032,39912,253309,173493,7898,5408,18646,12142,12668,224308,20509
+2021,Wales,W92000004,1347114,15497,964685,27590,71122,105468,4693,7491,6336,4369,7838,124065,7960

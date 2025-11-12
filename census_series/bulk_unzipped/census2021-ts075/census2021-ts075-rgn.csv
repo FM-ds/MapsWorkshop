@@ -1,0 +1,11 @@
+date,geography,geography code,Multi religion household: Total,Multi religion household: One-person household,Multi religion household: Multi-person household: No people stated their religion,Multi religion household: Multi-person household: Same religion (at least one person has stated a religion but the household may include people who did not state their religion),Multi religion household: Multi-person household: No religion (household may include people who did not state their religion),Multi religion household: Multi-person household: Same religion and no religion (household may include people who did not state their religion),Multi religion household: Multi-person household: At least two different religions stated (household may include people with no religion and who did not state their religion)
+2021,North East,E12000001,1175680,395924,15910,360687,242075,154508,6576
+2021,North West,E12000002,3153403,1014910,49020,1118702,525952,421149,23670
+2021,Yorkshire and The Humber,E12000003,2330658,733558,40234,735702,504416,300747,16001
+2021,East Midlands,E12000004,2037332,597177,36650,654125,452535,278910,17935
+2021,West Midlands,E12000005,2429493,725807,43586,886396,431172,317675,24857
+2021,East,E12000006,2628782,759808,51646,825881,582849,378853,29745
+2021,London,E12000007,3423890,1001983,79046,1301247,536416,412886,92312
+2021,South East,E12000008,3807966,1081739,71518,1181600,847270,579315,46524
+2021,South West,E12000009,2448881,741323,47441,691710,588075,360901,19431
+2021,Wales,W92000004,1347114,429559,24814,355709,343648,185451,7933

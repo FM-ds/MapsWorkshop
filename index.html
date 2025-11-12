@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" type="text/css" href="index.css">
+    <title>Mapping with Vega-lite</title>
+    
+    <!-- Vega-Lite scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+</head>
+
+<body>
+    <h1 class="big" style="margin-bottom: 0px;">
+        Mapping with Vega-lite
+    </h1>
+    <p style="margin-top: 0px; color: darkblue">
+        Scotland and Wales regional visualisation | <a href="https://github.com/jhellingsdata/RADataHub">Data Source</a>
+    </p>
+
+    <!-- Country Boundaries Section -->
+    <section>
+        <div class="chart-description">
+            <h2>Basemaps</h2>
+            <p>
+                Simple maps: Welsh and Scottish borders. The basic building blocks are geographic data and a geoshape mark.   
+            </p>
+            <pre><code>...
+  "data": {"url": "scotland.topojson"},
+  "mark": "geoshape",
+...</code></pre>
+        </div>
+        <figure id="scotland-map"></figure>
+        <figure id="wales-map"></figure>
+        <h3> Subdivisions.</h3>
+        <p> 
+            These maps show subdivisions but the basic setup is the same: a single data source and a `geo_shape` mark.
+        </p>
+        <figure id="scotland-lad-map"></figure>
+        <figure id="wales-lad-map"></figure>
+
+    </section>
+
+    <!-- Airports Section -->
+    <section>
+        <div class="chart-description">
+            <h2>Point maps</h2>
+            <p>
+                Adding points to maps requires understanding layers. Let's build this step by step:
+            </p>
+            <h3>1. Basemap Foundation</h3>
+            <pre><code>{
+  "data": {"url": "ITL1_2021_20m.geojson"},
+  "mark": {"type": "geoshape", "fill": "lightgray"}
+}</code></pre>
+        </div>
+        <figure id="uk-basemap"></figure>
+        
+        <div class="chart-description">
+            <h3>2. Points with Geographic Encoding</h3>
+            <p>
+                Points use longitude/latitude encoding instead of x/y. Size can represent data values:
+            </p>
+            <pre><code>{
+  "data": {"url": "UK_airports2.csv"},
+  "mark": "circle",
+  "encoding": {
+    "longitude": {"field": "longY"},
+    "latitude": {"field": "latX"}, 
+    "size": {"field": "Aircraft Movements"}
+  }
+}</code></pre>
+        </div>
+        <figure id="airports-points"></figure>
+        
+        <div class="chart-description">
+            <h3>3. Layered Composition</h3>
+            <p>
+                The layer specification combines multiple mark types with shared projections:
+            </p>
+            <pre><code>{
+  "layer": [
+    {"data": {...}, "mark": "geoshape"},
+    {"data": {...}, "mark": "circle", "encoding": {...}}
+  ],
+  "projection": {"type": "mercator"}
+}</code></pre>
+        </div>
+        <figure id="airports-layered"></figure>
+    </section>
+
+    <!-- UK Power Plants Section -->
+    <section>
+        <div class="chart-description">
+            <h2>Power Plants by Fuel Type</h2>
+            <p>
+                This chart has another encoding: color for the fuel type.
+            </p>
+            <pre><code>{
+  "data": {"url": "uk_power_plants.csv"},
+  "mark": "circle",
+  "encoding": {
+    "longitude": {"field": "longitude"},
+    "latitude": {"field": "latitude"},
+    "color": {"field": "fuel_category", "type": "nominal"},
+    "size": {"field": "capacity_mw", "type": "quantitative"}
+  }
+}</code></pre>
+        </div>
+        <figure id="uk-power-plants"></figure>
+    </section>
+
+    <!-- Local Authority Districts Section -->
+    <section>
+        <div class="chart-description">
+            <h2>Choropleths</h2>
+            <p>
+                These choropleths demonstrate data-driven color encoding using 2024 wage data. The geographic regions are associated with rows in the CSV using a  lookup transform.
+            </p>
+            <pre><code>{
+  "data": {"url": "LAD_SCT_2025_05.topojson"},
+  "transform": [
+    {"lookup": "properties.LAD25CD", "from": {"data": {"url": [...]}}}
+  ],
+  "mark": "geoshape",
+  "encoding": {
+    "color": {"field": "value", "type": "quantitative"}
+  }
+}</code></pre>
+        </div>
+        <figure id="scotland-choropleth"></figure>
+        <figure id="wales-choropleth"></figure>
+    </section>
+
+    <!-- Wales MSOA Population Density Section -->
+    <section>
+        <div class="chart-description">
+            <h2>Wales Population Density (MSOA Level)</h2>
+            <p>
+                Choropleth map's can be more granular. This examples uses 2021 census data at the MSOA level.
+            </p>
+        </div>
+        <figure id="wales-msoa-density"></figure>
+    </section>
+
+    <!-- Vega-Lite Specifications and Embed Script -->
+    <script>
+        // Base path for data files - GitHub raw URL
+        const BASE_PATH = "https://raw.githubusercontent.com/jhellingsdata/RADataHub/refs/heads/main/MappingWorkshop/";
+
+        // Scotland Map Specification (using TopoJSON)
+        const scotlandSpec = {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "title": "Scotland",
+            "width": 300,
+            "height": 400,
+            "data": {
+                "url": BASE_PATH + "geo_data/scotland.topojson",
+                "format": {"type": "topojson", "feature": "data"}
+            },
+            "mark": {
+                "type": "geoshape",
+                "fill": "lightblue",
+                "stroke": "white",
+                "strokeWidth": 1
+            },
+            "projection": {
+                "type": "mercator",
+                "scale": 2000,
+                "center": [-4, 57],
+                "translate": [150, 200]
+            }
+        };
+
+        // Wales Map Specification (using TopoJSON)
+        const walesSpec = {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "title": "Wales",
+            "width": 300,
+            "height": 400,
+            "data": {
+                "url": BASE_PATH + "geo_data/wales.topojson",
+                "format": {"type": "topojson", "feature": "data"}
+            },
+            "mark": {
+                "type": "geoshape",
+                "fill": "lightgreen",
+                "stroke": "white",
+                "strokeWidth": 1
+            },
+            "projection": {
+                "type": "mercator"
+            }
+        };
+
+        // Scotland LAD Map Specification
+        const scotlandLadSpec = {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "title": "Scotland Local Authorities",
+            "width": 300,
+            "height": 400,
+            "data": {
+                "url": BASE_PATH + "geo_data/LAD_SCT_2025_05.topojson",
+                "format": {"type": "topojson", "feature": "object_name"}
+            },
+            "mark": {
+                "type": "geoshape",
+                "fill": "lightblue",
+                "stroke": "white",
+                "strokeWidth": 0.5
+            },
+            "projection": {
+                "type": "mercator"
+            }
+        };
+
+        // Wales LAD Map Specification
+        const walesLadSpec = {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "title": "Wales Local Authorities",
+            "width": 300,
+            "height": 400,
+            "data": {
+                "url": BASE_PATH + "geo_data/LAD_WLS_2025_05.topojson",
+                "format": {"type": "topojson", "feature": "object_name"}
+            },
+            "mark": {
+                "type": "geoshape",
+                "fill": "lightgreen",
+                "stroke": "white",
+                "strokeWidth": 0.5
+            },
+            "projection": {
+                "type": "mercator"
+            }
+        };
+
+        // UK Basemap Only
+        const ukBasemapSpec = {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "title": "UK Basemap",
+            "width": 300,
+            "height": 400,
+            "data": {
+                "url": "https://raw.githubusercontent.com/jhellingsdata/jhellingsdata.github.io/main/Data/UK%20Map%20Data/ITL1_2021_20m.geojson",
+                "format": {"property": "features"}
+            },
+            "projection": {"type": "mercator"},
+            "mark": {
+                "type": "geoshape",
+                "fill": "lightgray",
+                "stroke": "white",
+                "strokeWidth": 0.5
+            }
+        };
+
+        // Airports Points Only
+        const airportsPointsSpec = {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "title": "UK Airports (Points Only)",
+            "width": 300,
+            "height": 400,
+            "data": {
+                "url": "https://raw.githubusercontent.com/jhellingsdata/jhellingsdata.github.io/main/Data/point_maps/UK_airports2.csv"
+            },
+            "projection": {"type": "mercator"},
+            "mark": "circle",
+            "encoding": {
+                "longitude": {"field": "longY", "type": "quantitative"},
+                "latitude": {"field": "latX", "type": "quantitative"},
+                "size": {"field": "Aircraft Movements", "type": "quantitative"},
+                "color": {"value": "#D35400"},
+                "tooltip": [
+                    {"field": "Airport"},
+                    {"field": "Passengers", "format": ","},
+                    {"field": "Aircraft Movements", "format": ","}
+                ]
+            }
+        };
+
+        // Airports Layered with Basemap
+        const airportsLayeredSpec = {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "title": "UK Airports (Layered)",
+            "width": 350,
+            "height": 400,
+            "layer": [
+                {
+                    "data": {
+                        "url": "https://raw.githubusercontent.com/jhellingsdata/jhellingsdata.github.io/main/Data/UK%20Map%20Data/ITL1_2021_20m.geojson",
+                        "format": {"property": "features"}
+                    },
+                    "projection": {"type": "mercator"},
+                    "mark": {
+                        "type": "geoshape",
+                        "fill": "lightgray",
+                        "stroke": "white",
+                        "strokeWidth": 0.1
+                    },
+                    "encoding": {
+                        "tooltip": {"field": "properties.ITL121NM"}
+                    }
+                },
+                {
+                    "data": {
+                        "url": "https://raw.githubusercontent.com/jhellingsdata/jhellingsdata.github.io/main/Data/point_maps/UK_airports2.csv"
+                    },
+                    "projection": {"type": "mercator"},
+                    "mark": "circle",
+                    "encoding": {
+                        "longitude": {"field": "longY", "type": "quantitative"},
+                        "latitude": {"field": "latX", "type": "quantitative"},
+                        "size": {"field": "Aircraft Movements", "type": "quantitative"},
+                        "color": {"value": "#D35400"},
+                        "tooltip": [
+                            {"field": "Airport"},
+                            {"field": "Passengers", "format": ","},
+                            {"field": "Aircraft Movements", "format": ","}
+                        ]
+                    }
+                }
+            ]
+        };
+
+        // UK Power Plants Specification
+        const ukPowerPlantsSpec = {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "title": "UK Power Plants by Fuel Type and Capacity",
+            "width": 350,
+            "height": 450,
+            "layer": [
+                {
+                    "data": {
+                        "url": "https://raw.githubusercontent.com/jhellingsdata/jhellingsdata.github.io/main/Data/UK%20Map%20Data/ITL1_2021_20m.geojson",
+                        "format": {"property": "features"}
+                    },
+                    "projection": {"type": "mercator"},
+                    "mark": {
+                        "type": "geoshape",
+                        "fill": "lightgray",
+                        "stroke": "white",
+                        "strokeWidth": 0.5
+                    }
+                },
+                {
+                    "data": {
+                        "url": BASE_PATH + "series_data/uk_power_plants.csv"
+                    },
+                    "projection": {"type": "mercator"},
+                    "mark": {
+                        "type": "circle",
+                        "opacity": 0.7,
+                        "stroke": "white",
+                        "strokeWidth": 0.5
+                    },
+                    "encoding": {
+                        "longitude": {"field": "longitude", "type": "quantitative"},
+                        "latitude": {"field": "latitude", "type": "quantitative"},
+                        "color": {
+                            "field": "fuel_category", 
+                            "type": "nominal",
+                            "scale": {
+                                "domain": ["Wind", "Solar", "Hydro", "Nuclear", "Gas", "Coal", "Oil", "Biomass", "Storage", "Other"],
+                                "range": ["#2E8B57", "#FFD700", "#4169E1", "#FF4500", "#8B4513", "#2F4F4F", "#000000", "#228B22", "#9370DB", "#808080"]
+                            },
+                            "title": "Fuel Type"
+                        },
+                        "size": {
+                            "field": "capacity_mw", 
+                            "type": "quantitative",
+                            "scale": {"type": "sqrt", "range": [10, 200]},
+                            "title": "Capacity (MW)"
+                        },
+                        "tooltip": [
+                            {"field": "name", "type": "nominal", "title": "Power Plant"},
+                            {"field": "fuel_category", "type": "nominal", "title": "Fuel Type"},
+                            {"field": "capacity_mw", "type": "quantitative", "title": "Capacity (MW)", "format": ".1f"},
+                            {"field": "primary_fuel", "type": "nominal", "title": "Primary Fuel"}
+                        ]
+                    }
+                }
+            ]
+        };
+
+        // Scotland LAD Choropleth - Wages
+        const scotlandChoroplethSpec = {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "title": "Scotland Wages by Local Authority (2024)",
+            "width": 350,
+            "height": 450,
+            "data": {
+                "url": BASE_PATH + "geo_data/LAD_SCT_2025_05.topojson",
+                "format": {"type": "topojson", "feature": "object_name"}
+            },
+            "transform": [
+                {
+                    "lookup": "properties.LAD25CD",
+                    "from": {
+                        "data": {
+                            "url": BASE_PATH + "series_data/wages_LAD_SCT.csv"
+                        },
+                        "key": "geo_id",
+                        "fields": ["value", "date"]
+                    }
+                },
+                {
+                    "filter": "datum.date == 2024"
+                }
+            ],
+            "mark": {
+                "type": "geoshape",
+                "stroke": "white",
+                "strokeWidth": 0.5
+            },
+            "encoding": {
+                "color": {
+                    "field": "value",
+                    "type": "quantitative",
+                    "scale": {"scheme": "blues"},
+                    "title": "Wages (£)"
+                },
+                "tooltip": [
+                    {"field": "properties.LAD25NM", "type": "nominal", "title": "Local Authority District"},
+                    {"field": "value", "type": "quantitative", "title": "Wages (£)", "format": ",.0f"},
+                    {"field": "date", "type": "quantitative", "title": "Year"}
+                ]
+            },
+            "projection": {
+                "type": "mercator"
+            }
+        };
+
+        // Wales LAD Choropleth - Wages
+        const walesChoroplethSpec = {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "title": "Wales Wages by Local Authority (2024)",
+            "width": 350,
+            "height": 450,
+            "data": {
+                "url": BASE_PATH + "geo_data/LAD_WLS_2025_05.topojson",
+                "format": {"type": "topojson", "feature": "object_name"}
+            },
+            "transform": [
+                {
+                    "lookup": "properties.LAD25CD",
+                    "from": {
+                        "data": {
+                            "url": BASE_PATH + "series_data/wages_LAD_WLS.csv"
+                        },
+                        "key": "geo_id",
+                        "fields": ["value", "date"]
+                    }
+                },
+                {
+                    "filter": "datum.date == 2024"
+                }
+            ],
+            "mark": {
+                "type": "geoshape",
+                "stroke": "white",
+                "strokeWidth": 0.5
+            },
+            "encoding": {
+                "color": {
+                    "field": "value",
+                    "type": "quantitative",
+                    "scale": {"scheme": "reds"},
+                    "title": "Wages (£)"
+                },
+                "tooltip": [
+                    {"field": "properties.LAD25NM", "type": "nominal", "title": "Local Authority District"},
+                    {"field": "value", "type": "quantitative", "title": "Wages (£)", "format": ",.0f"},
+                    {"field": "date", "type": "quantitative", "title": "Year"}
+                ]
+            },
+            "projection": {
+                "type": "mercator"
+            }
+        };
+
+        // Wales MSOA Population Density Choropleth
+        const walesMSOADensitySpec = {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "title": "Wales Population Density by MSOA (2021 Census)",
+            "width": 350,
+            "height": 450,
+            "data": {
+                "url": BASE_PATH + "geo_data/Wales_MSOA.topojson",
+                "format": {"type": "topojson", "feature": "data"}
+            },
+            "transform": [
+                {
+                    "lookup": "properties.MSOA21CD",
+                    "from": {
+                        "data": {
+                            "url": BASE_PATH + "series_data/wales_pop_density_msoa.csv"
+                        },
+                        "key": "geo_id",
+                        "fields": ["value"]
+                    }
+                }
+            ],
+            "mark": {
+                "type": "geoshape",
+                "stroke": "white",
+                "strokeWidth": 0.2
+            },
+            "encoding": {
+                "color": {
+                    "field": "value",
+                    "type": "quantitative",
+                    "scale": {
+                        "scheme": "oranges",
+                        "type": "log"
+                    },
+                    "title": "Population Density (people per km²)"
+                },
+                "tooltip": [
+                    {"field": "properties.MSOA21NM", "type": "nominal", "title": "MSOA Name"},
+                    {"field": "value", "type": "quantitative", "title": "Pop. Density", "format": ".1f"},
+                    {"field": "properties.MSOA21CD", "type": "nominal", "title": "MSOA Code"}
+                ]
+            },
+            "projection": {
+                "type": "mercator"
+            }
+        };
+
+        // Embed all visualizations
+        vegaEmbed('#scotland-map', scotlandSpec);
+        vegaEmbed('#wales-map', walesSpec);
+        vegaEmbed('#scotland-lad-map', scotlandLadSpec);
+        vegaEmbed('#wales-lad-map', walesLadSpec);
+        vegaEmbed('#uk-basemap', ukBasemapSpec);
+        vegaEmbed('#airports-points', airportsPointsSpec);
+        vegaEmbed('#airports-layered', airportsLayeredSpec);
+        vegaEmbed('#uk-power-plants', ukPowerPlantsSpec);
+        vegaEmbed('#scotland-choropleth', scotlandChoroplethSpec);
+        vegaEmbed('#wales-choropleth', walesChoroplethSpec);
+        vegaEmbed('#wales-msoa-density', walesMSOADensitySpec);
+    </script>
+</body>
+</html>
