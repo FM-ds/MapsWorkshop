@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" type="text/css" href="index.css">
+    <title>Debug Page - Testing JSON Chart Files</title>
+    
+    <!-- Vega-Lite scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+</head>
+
+<body>
+    <h1 class="big" style="margin-bottom: 0px;">
+        Debug Page - JSON Chart Files
+    </h1>
+    <p style="margin-top: 0px; color: darkblue">
+        Testing each DS7_*.json file to ensure they work correctly
+    </p>
+
+    <!-- Debug Charts Section -->
+    <section>
+        <div class="chart-description">
+            <h2>DS7_Scotland_Basic_Map.json</h2>
+            <p>Basic Scotland map from JSON file</p>
+        </div>
+        <figure id="debug-scotland-map"></figure>
+    </section>
+
+    <section>
+        <div class="chart-description">
+            <h2>DS7_Wales_Basic_Map.json</h2>
+            <p>Basic Wales map from JSON file</p>
+        </div>
+        <figure id="debug-wales-map"></figure>
+    </section>
+
+    <section>
+        <div class="chart-description">
+            <h2>DS7_Scotland_Local_Authorities.json</h2>
+            <p>Scotland Local Authorities from JSON file</p>
+        </div>
+        <figure id="debug-scotland-lad"></figure>
+    </section>
+
+    <section>
+        <div class="chart-description">
+            <h2>DS7_Wales_Local_Authorities.json</h2>
+            <p>Wales Local Authorities from JSON file</p>
+        </div>
+        <figure id="debug-wales-lad"></figure>
+    </section>
+
+    <section>
+        <div class="chart-description">
+            <h2>DS7_UK_Basemap.json</h2>
+            <p>UK Basemap from JSON file</p>
+        </div>
+        <figure id="debug-uk-basemap"></figure>
+    </section>
+
+    <section>
+        <div class="chart-description">
+            <h2>DS7_UK_Airports_Points.json</h2>
+            <p>UK Airports Points from JSON file</p>
+        </div>
+        <figure id="debug-airports-points"></figure>
+    </section>
+
+    <section>
+        <div class="chart-description">
+            <h2>DS7_UK_Airports_Layered.json</h2>
+            <p>UK Airports Layered from JSON file</p>
+        </div>
+        <figure id="debug-airports-layered"></figure>
+    </section>
+
+    <section>
+        <div class="chart-description">
+            <h2>DS7_UK_Power_Plants.json</h2>
+            <p>UK Power Plants from JSON file</p>
+        </div>
+        <figure id="debug-power-plants"></figure>
+    </section>
+
+    <section>
+        <div class="chart-description">
+            <h2>DS7_Scotland_Wages_Choropleth.json</h2>
+            <p>Scotland Wages Choropleth from JSON file</p>
+        </div>
+        <figure id="debug-scotland-wages"></figure>
+    </section>
+
+    <section>
+        <div class="chart-description">
+            <h2>DS7_Wales_Wages_Choropleth.json</h2>
+            <p>Wales Wages Choropleth from JSON file</p>
+        </div>
+        <figure id="debug-wales-wages"></figure>
+    </section>
+
+    <section>
+        <div class="chart-description">
+            <h2>DS7_Wales_Population_Density_MSOA.json</h2>
+            <p>Wales Population Density MSOA from JSON file</p>
+        </div>
+        <figure id="debug-wales-density"></figure>
+    </section>
+
+    <!-- Script to embed visualizations from JSON files -->
+    <script>
+        // Function to load and embed a chart from a JSON file
+        async function loadAndEmbedChart(jsonFile, elementId) {
+            try {
+                const response = await fetch(`Code Examples/${jsonFile}`);
+                const spec = await response.json();
+                await vegaEmbed(`#${elementId}`, spec);
+                console.log(`✅ Successfully loaded: ${jsonFile}`);
+            } catch (error) {
+                console.error(`❌ Failed to load ${jsonFile}:`, error);
+                document.getElementById(elementId).innerHTML = `<p style="color: red;">Error loading ${jsonFile}: ${error.message}</p>`;
+            }
+        }
+
+        // Load all charts when page loads
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🚀 Starting to load all charts...');
+            
+            const charts = [
+                { file: 'DS7_Scotland_Basic_Map.json', id: 'debug-scotland-map' },
+                { file: 'DS7_Wales_Basic_Map.json', id: 'debug-wales-map' },
+                { file: 'DS7_Scotland_Local_Authorities.json', id: 'debug-scotland-lad' },
+                { file: 'DS7_Wales_Local_Authorities.json', id: 'debug-wales-lad' },
+                { file: 'DS7_UK_Basemap.json', id: 'debug-uk-basemap' },
+                { file: 'DS7_UK_Airports_Points.json', id: 'debug-airports-points' },
+                { file: 'DS7_UK_Airports_Layered.json', id: 'debug-airports-layered' },
+                { file: 'DS7_UK_Power_Plants.json', id: 'debug-power-plants' },
+                { file: 'DS7_Scotland_Wages_Choropleth.json', id: 'debug-scotland-wages' },
+                { file: 'DS7_Wales_Wages_Choropleth.json', id: 'debug-wales-wages' },
+                { file: 'DS7_Wales_Population_Density_MSOA.json', id: 'debug-wales-density' }
+            ];
+
+            // Load charts sequentially to avoid overwhelming the browser
+            for (const chart of charts) {
+                await loadAndEmbedChart(chart.file, chart.id);
+                // Small delay between loads
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            console.log('✅ Finished loading all charts');
+        });
+    </script>
+</body>
+</html>
